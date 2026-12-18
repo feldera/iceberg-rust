@@ -970,14 +970,21 @@ mod tests {
 
     #[test]
     fn test_default_timeouts_match_opendal() {
-        // `TimeoutLayer` has no getters, so compare through `Debug`.
-        let opendal_default = format!("{:?}", TimeoutLayer::new());
+        // `TimeoutLayer` has no getters, so compare through `Debug`. The output
+        // starts with a layer id that differs per instance, so skip it.
+        let settings = |layer: TimeoutLayer| {
+            let debug = format!("{layer:?}");
+            debug
+                .split_once("timeout:")
+                .map(|(_, rest)| rest.to_string())
+                .unwrap_or(debug)
+        };
+        let opendal_default = settings(TimeoutLayer::new());
         let layer = |timeout, io_timeout| {
-            format!(
-                "{:?}",
+            settings(
                 TimeoutLayer::new()
                     .with_timeout(timeout)
-                    .with_io_timeout(io_timeout)
+                    .with_io_timeout(io_timeout),
             )
         };
         let control = Duration::from_secs(60);
